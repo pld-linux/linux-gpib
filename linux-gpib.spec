@@ -39,27 +39,24 @@ exit 1
 
 %define		php_name	php%{?php_suffix}
 
-%define		rel	12
+%define		rel	1
 %define		pname	linux-gpib
 Summary:	GPIB (IEEE 488) Linux support
 Summary(pl.UTF-8):	Obsługa GPIB (IEEE 488) dla Linuksa
 Name:		%{pname}%{?_pld_builder:%{?with_kernel:-kernel}}%{_alt_kernel}
-Version:	4.3.6
+Version:	4.3.7
 Release:	%{rel}%{?_pld_builder:%{?with_kernel:@%{_kernel_ver_str}}}
 License:	GPL v2+
 Group:		Applications/System
 Source0:	http://downloads.sourceforge.net/linux-gpib/%{pname}-%{version}.tar.gz
-# Source0-md5:	ffefc4e5c03b891c57f406a4b82395b7
+# Source0-md5:	c5cfe0254102c72812a341cdbcfc8836
 Patch2:		%{pname}-python.patch
 Patch3:		%{pname}-perl.patch
 Patch4:		%{pname}-firmwaredir.patch
 Patch5:		%{pname}-guile2.patch
 Patch6:		%{pname}-php7.patch
 Patch8:		kernel-5.2.patch
-Patch9:		kernel-5.10.patch
-Patch10:	pkgconfig-version.patch
 Patch11:	linux-gpib-guile3.patch
-Patch12:	isa-dma.patch
 URL:		http://linux-gpib.sourceforge.net/
 BuildRequires:	autoconf >= 2.50
 BuildRequires:	automake
@@ -261,15 +258,13 @@ Ten pakiet zawiera sterowniki dla Linuksa do urządzeń GPIB (IEEE 488).\
 %{__make} VERBOSE=1 LINUX_SRCDIR=%{_kernelsrcdir} clean\
 %{__make} VERBOSE=1 LINUX_SRCDIR=%{_kernelsrcdir}\
 cd drivers/gpib\
-%if %{_kernel_version_code} < %{_kernel_version_magic 5 10 0}\
 %if %{with drivers_usb}\
-%install_kernel_modules -D installed -m lpvo_usb_gpib/lpvo_usb_gpib -d kernel/gpib\
-%endif\
+%install_kernel_modules -D installed -m lpvo_usb_gpib/lpvo_usb_gpib,xyphro/xyphro_ugc -d kernel/gpib\
 %endif\
 %ifarch %{ix86}\
-%install_kernel_modules -D installed -m agilent_82350b/agilent_82350b,cb7210/cb7210,cec/cec_gpib,hp_82335/hp82335,ines/ines_gpib,nec7210/nec7210,sys/gpib_common,tms9914/tms9914,tnt4882/tnt4882%{?with_drivers_isa:,pc2/pc2_gpib}%{?with_drivers_usb:,agilent_82357a/agilent_82357a,ni_usb/ni_usb_gpib} -d kernel/gpib\
+%install_kernel_modules -D installed -m agilent_82350b/agilent_82350b,cb7210/cb7210,cec/cec_gpib,hp_82335/hp82335,ines/ines_gpib,nec7210/nec7210,common/gpib_common,tms9914/tms9914,tnt4882/tnt4882%{?with_drivers_isa:,pc2/pc2_gpib}%{?with_drivers_usb:,agilent_82357a/agilent_82357a,ni_usb/ni_usb_gpib} -d kernel/gpib\
 %else\
-%install_kernel_modules -D installed -m agilent_82350b/agilent_82350b,cb7210/cb7210,cec/cec_gpib,hp_82335/hp82335,hp_82341/hp_82341,ines/ines_gpib,nec7210/nec7210,sys/gpib_common,tms9914/tms9914,tnt4882/tnt4882%{?with_drivers_isa:,pc2/pc2_gpib}%{?with_drivers_usb:,agilent_82357a/agilent_82357a,ni_usb/ni_usb_gpib} -d kernel/gpib\
+%install_kernel_modules -D installed -m agilent_82350b/agilent_82350b,cb7210/cb7210,cec/cec_gpib,hp_82335/hp82335,hp_82341/hp_82341,ines/ines_gpib,nec7210/nec7210,common/gpib_common,tms9914/tms9914,tnt4882/tnt4882%{?with_drivers_isa:,pc2/pc2_gpib}%{?with_drivers_usb:,agilent_82357a/agilent_82357a,ni_usb/ni_usb_gpib} -d kernel/gpib\
 %endif\
 cd ../..\
 %{nil}
@@ -284,24 +279,21 @@ cd ../..\
 %if %{with userspace}
 tar xzf linux-gpib-user-%{version}.tar.gz
 cd linux-gpib-user-%{version}
-%patch -P 2 -p1
-%patch -P 3 -p1
-%patch -P 4 -p1
-%patch -P 5 -p1
+%patch -P2 -p1
+%patch -P3 -p1
+%patch -P4 -p1
+%patch -P5 -p1
 #patch -P 6 -p1
-%patch -P 10 -p1
-%patch -P 11 -p1
+%patch -P11 -p1
 cd ..
 %endif
 
 %if %{with kernel}
 tar xzf linux-gpib-kernel-%{version}.tar.gz
 cd linux-gpib-kernel-%{version}
-%patch -P 9 -p1
 %ifarch %{ix86}
-%patch -P 8 -p1
+%patch -P8 -p1
 %endif
-%patch -P 12 -p1
 %endif
 
 %build
@@ -420,7 +412,7 @@ cp -pr language/tcl/examples $RPM_BUILD_ROOT%{_examplesdir}/tcl-gpib-%{version}
 
 %if %{with doc}
 # packaged as %doc
-%{__rm} -r $RPM_BUILD_ROOT%{_datadir}/linux-gpib-user/html
+%{__rm} -r $RPM_BUILD_ROOT%{_docdir}/linux-gpib-user/html
 %endif
 %endif
 
@@ -459,6 +451,11 @@ fi
 %attr(755,root,root) /lib/udev/gpib_udev_config
 %attr(755,root,root) /lib/udev/gpib_udev_fxloader
 %attr(755,root,root) /lib/udev/gpib_udevadm_wrapper
+%if %{with doc}
+%{_mandir}/man1/ibterm.1*
+%{_mandir}/man5/gpib.conf.5*
+%{_mandir}/man8/gpib_config.8*
+%endif
 
 %if %{with hotplug}
 %files hotplug
@@ -472,14 +469,17 @@ fi
 %files libs
 %defattr(644,root,root,755)
 %doc linux-gpib-user-%{version}/{AUTHORS,ChangeLog,README,README.HAMEG,README.hp82335,TODO}
-%attr(755,root,root) %{_libdir}/libgpib.so.*.*.*
-%attr(755,root,root) %ghost %{_libdir}/libgpib.so.0
+%{_libdir}/libgpib.so.*.*.*
+%ghost %{_libdir}/libgpib.so.0
 
 %files devel
 %defattr(644,root,root,755)
-%attr(755,root,root) %{_libdir}/libgpib.so
+%{_libdir}/libgpib.so
 %{_includedir}/gpib
 %{_pkgconfigdir}/libgpib.pc
+%if %{with doc}
+%{_mandir}/man3/*.3*
+%endif
 
 %if %{with static_libs}
 %files static
@@ -490,8 +490,8 @@ fi
 %if %{with guile}
 %files -n guile-gpib
 %defattr(644,root,root,755)
-%attr(755,root,root) %{_libdir}/libgpib-guile-%{version}.so
-%attr(755,root,root) %{_libdir}/libgpib-guile.so
+%{_libdir}/libgpib-guile-%{version}.so
+%{_libdir}/libgpib-guile.so
 %endif
 
 %if %{with perl}
@@ -500,7 +500,7 @@ fi
 %doc linux-gpib-user-%{version}/language/perl/{Changes,README}
 %{perl_vendorarch}/LinuxGpib.pm
 %dir %{perl_vendorarch}/auto/LinuxGpib
-%attr(755,root,root) %{perl_vendorarch}/auto/LinuxGpib/LinuxGpib.so
+%{perl_vendorarch}/auto/LinuxGpib/LinuxGpib.so
 %{perl_vendorarch}/auto/LinuxGpib/autosplit.ix
 %{_mandir}/man3/LinuxGpib.3pm*
 %{_examplesdir}/perl-gpib-%{version}
@@ -537,8 +537,8 @@ fi
 %files -n tcl-gpib
 %defattr(644,root,root,755)
 %doc linux-gpib-user-%{version}/language/tcl/README
-%attr(755,root,root) %{_libdir}/libgpib_tcl-%{version}.so
-%attr(755,root,root) %{_libdir}/libgpib_tcl.so
+%{_libdir}/libgpib_tcl-%{version}.so
+%{_libdir}/libgpib_tcl.so
 %{_examplesdir}/tcl-gpib-%{version}
 %endif
 

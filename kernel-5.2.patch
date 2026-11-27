@@ -1,10 +1,11 @@
---- linux-gpib-kernel-4.3.3.org/drivers/gpib/Makefile	2021-02-25 21:53:53.399328345 +0100
-+++ linux-gpib-kernel-4.3.3/drivers/gpib/Makefile	2021-02-25 21:53:53.472661757 +0100
-@@ -20,7 +20,6 @@ obj-$(CONFIG_OF) += fmh_gpib/
- #obj-$(CONFIG_BCM2835_DEVGPIOMEM) += gpio/
- obj-y += gpio/
+# hp_82341 needs isapnp_read_byte(), which the kernel does not export
+--- linux-gpib-kernel-4.3.7/drivers/gpib/Makefile.orig
++++ linux-gpib-kernel-4.3.7/drivers/gpib/Makefile
+@@ -20,7 +20,6 @@
+ obj-y += fmh_gpib/
+ obj-$(CONFIG_ARCH_BCM2835) += gpio/
  obj-y += hp_82335/
 -obj-y += hp_82341/
  obj-y += ines/
- ifeq (${KERNEL_GE_5_10},0)
- 	obj-$(CONFIG_USB) += lpvo_usb_gpib/
+ obj-$(CONFIG_USB) += lpvo_usb_gpib/
+ obj-y += nec7210/
